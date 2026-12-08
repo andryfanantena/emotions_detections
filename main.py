@@ -15,12 +15,10 @@ MODEL_URL = (
     "https://github.com/onnx/models/raw/main/validated/vision/body_analysis/"
     "emotion_ferplus/model/emotion-ferplus-8.onnx"
 )
-MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                          "emotion-ferplus-8.onnx")
+MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),"emotion-ferplus-8.onnx")
 
 # Ordre des sorties du modèle FER+
-EMOTIONS_EN = ["neutral", "happiness", "surprise", "sadness",
-               "anger", "disgust", "fear", "contempt"]
+EMOTIONS_EN = ["neutral", "happiness", "surprise", "sadness","anger", "disgust", "fear", "contempt"]
 
 EMOTIONS_FR = {
     "neutral": "Neutre",
@@ -47,10 +45,9 @@ COULEURS_BGR = {
 
 LISSAGE = 5  # nombre de frames utilisées pour stabiliser le résultat
 
+EMOTIONS_AFFICHEES = ["neutral", "happiness", "surprise", "sadness", "anger"]
 
-# --------------------------------------------------------------------------
-# Détecteur d'émotions et accès caméra (OpenCV uniquement)
-# --------------------------------------------------------------------------
+
 class DetecteurEmotions:
     def __init__(self):
         self._telecharger_modele()
@@ -122,7 +119,9 @@ class DetecteurEmotions:
         # Lissage temporel pour éviter le clignotement
         self.historique.append(probas)
         probas_moy = np.mean(self.historique, axis=0)
-        emotion = EMOTIONS_EN[int(np.argmax(probas_moy))]
+        indices = [i for i, e in enumerate(EMOTIONS_EN)
+                   if e in EMOTIONS_AFFICHEES]
+        emotion = EMOTIONS_EN[indices[int(np.argmax(probas_moy[indices]))]]
 
         x, y, w, h = visage
         cv2.rectangle(frame, (x, y), (x + w, y + h), COULEURS_BGR[emotion], 3)

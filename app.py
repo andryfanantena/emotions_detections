@@ -8,7 +8,7 @@ from kivy.uix.image import Image
 from kivy.uix.label import Label
 from kivy.uix.progressbar import ProgressBar
 
-from main import DetecteurEmotions, EMOTIONS_EN, EMOTIONS_FR
+from main import DetecteurEmotions, EMOTIONS_EN, EMOTIONS_FR, EMOTIONS_AFFICHEES
 import cv2
 
 class EmotionApp(App):
@@ -34,9 +34,10 @@ class EmotionApp(App):
         racine.add_widget(self.label_emotion)
 
         # Barres de probabilité
-        panneau = BoxLayout(orientation="vertical", size_hint_y=None, height=200)
+        panneau = BoxLayout(orientation="vertical", size_hint_y=None,
+                          height=25 * len(EMOTIONS_AFFICHEES))
         self.barres = {}
-        for emo in EMOTIONS_EN:
+        for emo in EMOTIONS_AFFICHEES:
             ligne = BoxLayout(orientation="horizontal", spacing=8)
             ligne.add_widget(Label(text=EMOTIONS_FR[emo],
                                    size_hint_x=0.25, halign="right"))
@@ -78,8 +79,11 @@ class EmotionApp(App):
                 barre.value = 0
         else:
             self.label_emotion.text = EMOTIONS_FR[emotion]
+            total = sum(p for e, p in zip(EMOTIONS_EN, probas)
+                        if e in self.barres) or 1.0
             for emo, p in zip(EMOTIONS_EN, probas):
-                self.barres[emo].value = float(p) * 100
+                if emo in self.barres:
+                    self.barres[emo].value = float(p) / total * 100
 
         # Affichage de l'image dans Kivy (Kivy a l'origine en bas à gauche)
         buf = cv2.flip(frame, 0).tobytes()
